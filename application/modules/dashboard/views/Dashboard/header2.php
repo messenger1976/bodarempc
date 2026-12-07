@@ -9,12 +9,10 @@ if (!$ccontroller && $cmodule == "dashboard") {
     $itdash = "notdashboard";
 }
 
-$raw_user_position = $this->session->userdata('user_position');
-$user_position = $raw_user_position;
-if ($user_position == "Super Admin") {
-    $user_position = "Admin";
-}
-$role_display = $raw_user_position ? $raw_user_position : "Viewer";
+$this->load->library('coop_access');
+$user_position = $this->coop_access->syncSessionRoleFromDb();
+$role_display = $user_position ? $user_position : "Viewer";
+$user_position = $role_display;
 $role_permissions_map = array(
     "Super Admin" => "Full access: users, roles, backups, website, reports",
     "Admin" => "Admin access: users, backups, website, reports",

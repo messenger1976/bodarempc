@@ -211,49 +211,6 @@
 <script src="<?php echo base_url(); ?>js/iniDatatables.js"></script>
 
 <script>
-
-
-<?php if ($this->uri->segment(1) == 'dashboard' && $this->uri->segment(2) == '' || $this->uri->segment(1) == 'dashboard' && $this->uri->segment(2) == 'dashboard') { ?>
-
-    /*  **************** Simple Bar Chart - barchart ******************** */
-
-    var dataSimpleBarChart = {
-        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-        series: [
-            [<?php echo $browse_collect_jan; ?>, <?php echo $browse_collect_feb; ?>, <?php echo $browse_collect_mar; ?>, <?php echo $browse_collect_apr; ?>, <?php echo $browse_collect_may; ?>, <?php echo $browse_collect_jun; ?>, <?php echo $browse_collect_jul; ?>, <?php echo $browse_collect_aug; ?>, <?php echo $browse_collect_sep; ?>, <?php echo $browse_collect_oct; ?>, <?php echo $browse_collect_nov; ?>, <?php echo $browse_collect_dec; ?>],
-            [<?php echo $browse_spend_jan; ?>, <?php echo $browse_spend_feb; ?>, <?php echo $browse_spend_mar; ?>, <?php echo $browse_spend_apr; ?>, <?php echo $browse_spend_may; ?>, <?php echo $browse_spend_jun; ?>, <?php echo $browse_spend_jul; ?>, <?php echo $browse_spend_aug; ?>, <?php echo $browse_spend_sep; ?>, <?php echo $browse_spend_oct; ?>, <?php echo $browse_spend_nov; ?>, <?php echo $browse_spend_dec; ?>],
-            [<?php echo $browse_collect_jan - $browse_spend_jan; ?>, <?php echo $browse_collect_feb - $browse_spend_feb; ?>, <?php echo $browse_collect_mar - $browse_spend_mar; ?>, <?php echo $browse_collect_apr - $browse_spend_apr; ?>, <?php echo $browse_collect_may - $browse_spend_may; ?>, <?php echo $browse_collect_jun - $browse_spend_jun; ?>, <?php echo $browse_collect_jul - $browse_spend_jul; ?>, <?php echo $browse_collect_aug - $browse_spend_aug; ?>, <?php echo $browse_collect_sep - $browse_spend_sep; ?>, <?php echo $browse_collect_oct - $browse_spend_oct; ?>, <?php echo $browse_collect_nov - $browse_spend_nov; ?>, <?php echo $browse_collect_dec - $browse_spend_dec; ?>]
-        ]
-    };
-
-    var optionsSimpleBarChart = {
-        seriesBarDistance: 10,
-        axisX: {
-            showGrid: true
-        },
-        height: '200px'
-    };
-
-    var responsiveOptionsSimpleBarChart = [
-        ['screen and (max-width: 640px)', {
-                seriesBarDistance: 5,
-                axisX: {
-                    labelInterpolationFnc: function (value) {
-                        return value[0];
-                    }
-                }
-            }]
-    ];
-
-    var simpleBarChart = Chartist.Bar('#simpleBarChart', dataSimpleBarChart, optionsSimpleBarChart, responsiveOptionsSimpleBarChart);
-
-    //start animation for the Emails Subscription Chart
-    if (typeof md !== 'undefined' && md.startAnimationForBarChart) {
-        md.startAnimationForBarChart(simpleBarChart);
-    }
-
-<?php } ?>
-
     //$.noConflict();
     jQuery(document).ready(function ($) {}); // End Of NoConflict 
         

@@ -12,17 +12,17 @@ class Imagemanager extends MX_Controller {
         parent::__construct();
 
         $logged_in = $this->session->userdata('logged_in');
-        $user_position = $this->session->userdata('user_position');
         if (!$logged_in) {
             redirect('access/login', 'refresh');
-        } elseif (!in_array($user_position, array('Admin', 'Super Admin', 'Manager', 'Staff'))) {
-            redirect('dashboard/index', 'refresh');
         }
 
         $language = $this->session->userdata('lang');
         $this->lang->load('dashboard', $language);
         $this->load->library('coop_access');
-        $this->coop_access->requireAnyRole(array('Super Admin', 'Admin', 'Manager', 'Staff'));
+        $this->coop_access->requireAnyModule(array(
+            'website', 'events', 'notices', 'inquiries', 'speech',
+            'members', 'board_of_directors', 'cooperative_officers', 'staff', 'seminars',
+        ));
     }
 
     /*     * ************************************* */

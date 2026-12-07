@@ -218,6 +218,104 @@ img.lang_img {
     box-shadow: 0 0 0 2px rgba(255, 152, 0, 0.15);
 }
 
+.role-assign-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.role-assign-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid #e5e9f0;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.role-assign-identity {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.role-assign-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #02245B;
+}
+
+.role-assign-email {
+    margin-top: 2px;
+    font-size: 13px;
+    color: #5d6d83;
+    word-break: break-all;
+}
+
+.role-assign-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.role-assign-audit,
+.role-legacy-hint {
+    font-size: 12px;
+    color: #7a8699;
+}
+
+.role-assign-empty {
+    padding: 18px;
+    text-align: center;
+}
+
+.role-change-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    flex: 1 1 280px;
+    max-width: 420px;
+}
+
+.role-change-label {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: #5d6d83;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.role-change-controls {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.role-change-form .role-select {
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 180px !important;
+    max-width: none !important;
+    display: block !important;
+    opacity: 1 !important;
+    position: static !important;
+    appearance: auto !important;
+    -webkit-appearance: menulist !important;
+}
+
+.role-change-form .role-change-save {
+    flex: 0 0 auto;
+    margin: 0;
+    white-space: nowrap;
+}
+
 .role-filter-bar {
     display: flex;
     flex-wrap: wrap;

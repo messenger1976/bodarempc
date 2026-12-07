@@ -13,14 +13,12 @@ class Import extends MX_Controller {
         $user_position = $this->session->userdata('user_position');
         if (!$logged_in) {
             redirect('access/login', 'refresh');
-        } elseif (!in_array($user_position, array('Admin', 'Super Admin'))) {
-            redirect('dashboard/index', 'refresh');
         }
 
         $language = $this->session->userdata('lang');
         $this->lang->load('dashboard', $language);
         $this->load->library('coop_access');
-        $this->coop_access->requireAnyRole(array('Super Admin', 'Admin'));
+        $this->coop_access->requireModule('import');
     }
 
     /*     * ************************** */

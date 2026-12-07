@@ -27,7 +27,7 @@
         if (!el || !el.closest) {
             return true;
         }
-        if (el.closest('.nk-sidebar, .nk-header, .dataTables_wrapper, .dropdown-menu, .modal-search, .select2-container')) {
+        if (el.closest('.nk-sidebar, .nk-header, .dataTables_wrapper, .dropdown-menu, .modal-search, .select2-container, .role-change-form, .no-select2')) {
             return true;
         }
         if (el.type === 'hidden' || el.type === 'checkbox' || el.type === 'radio' || el.type === 'submit' || el.type === 'button' || el.type === 'file') {

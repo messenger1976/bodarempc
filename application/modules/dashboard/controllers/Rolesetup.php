@@ -15,7 +15,7 @@ class Rolesetup extends MX_Controller {
         $this->lang->load('dashboard', $language);
         $this->load->library('coop_access');
         $this->load->library('coop_audit');
-        $this->coop_access->requireAnyRole(array('Super Admin', 'Admin'));
+        $this->coop_access->requireModule('rolesetup');
     }
 
     public function index() {
@@ -55,19 +55,38 @@ class Rolesetup extends MX_Controller {
             ->group_by('position')
             ->get()
             ->result();
-        $data['capabilityMatrix'] = array(
-            array('module' => 'Analytics Reports', 'Super Admin' => 'Yes', 'Admin' => 'Yes', 'Manager' => 'Yes', 'Staff' => 'Yes', 'Viewer' => 'Yes'),
-            array('module' => 'Users and Roles Setup', 'Super Admin' => 'Yes', 'Admin' => 'Yes', 'Manager' => 'No', 'Staff' => 'No', 'Viewer' => 'No'),
-            array('module' => 'Backup Settings', 'Super Admin' => 'Yes', 'Admin' => 'Yes', 'Manager' => 'No', 'Staff' => 'No', 'Viewer' => 'No'),
-            array('module' => 'Financial Records', 'Super Admin' => 'Yes', 'Admin' => 'Yes', 'Manager' => 'Yes', 'Staff' => 'No', 'Viewer' => 'No'),
-            array('module' => 'Members', 'Super Admin' => 'Yes', 'Admin' => 'Yes', 'Manager' => 'Yes', 'Staff' => 'Yes', 'Viewer' => 'No'),
-            array('module' => 'Events / Notices / Prayers', 'Super Admin' => 'Yes', 'Admin' => 'Yes', 'Manager' => 'Yes', 'Staff' => 'Yes', 'Viewer' => 'No'),
-            array('module' => 'Website / Page / Menu Management', 'Super Admin' => 'Yes', 'Admin' => 'Yes', 'Manager' => 'No', 'Staff' => 'No', 'Viewer' => 'No'),
-        );
+        $data['modules'] = $this->coop_access->getModules();
+        $data['permissionMatrix'] = $this->coop_access->getPermissionMatrix();
 
         $this->load->view('Dashboard/header');
         $this->load->view('Roles/setup', $data);
         $this->load->view('Dashboard/footer');
+    }
+
+    public function savepermissions() {
+        $this->coop_access->requireModule('rolesetup');
+
+        $matrix = $this->input->post('permissions');
+        if (!is_array($matrix)) {
+            $matrix = array();
+        }
+
+        $this->coop_access->savePermissionMatrix($matrix);
+        $this->coop_audit->log('role_permissions_updated', array(
+            'changed_by_name' => $this->currentActorName(),
+        ));
+        $this->session->set_flashdata('success', 'Module permissions saved. Users may need to refresh or re-login to see menu changes.');
+        redirect('dashboard/rolesetup', 'refresh');
+    }
+
+    public function resetpermissions() {
+        $this->coop_access->requireModule('rolesetup');
+        $this->coop_access->resetPermissionMatrixToDefaults();
+        $this->coop_audit->log('role_permissions_reset', array(
+            'changed_by_name' => $this->currentActorName(),
+        ));
+        $this->session->set_flashdata('success', 'Module permissions reset to defaults.');
+        redirect('dashboard/rolesetup', 'refresh');
     }
 
     public function update() {
@@ -86,6 +105,10 @@ class Rolesetup extends MX_Controller {
         $updated = $this->db->where('userid', $userId)->update('users', array('position' => $role));
 
         if ($updated) {
+            if ((int) $this->session->userdata('user_id') === $userId) {
+                $this->session->set_userdata('user_position', $role);
+                $this->coop_access->syncSessionRoleFromDb(true);
+            }
             $this->coop_audit->log('role_updated', array(
                 'target_user_id' => $userId,
                 'old_role' => $oldRole,

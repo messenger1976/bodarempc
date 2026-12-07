@@ -59,7 +59,7 @@ class Login extends MX_Controller {
                     $newdata = array(
                         'user_id' => $rows->userid,
                         'user_email' => $rows->email,
-                        'user_position' => ($rows->position === 'Super Admin' ? 'Admin' : $rows->position),
+                        'user_position' => $rows->position,
                         'logged_in' => TRUE,
                     );
 
@@ -122,7 +122,7 @@ class Login extends MX_Controller {
                         $newdata = array(
                             'user_id' => $rows->userid,
                             'user_email' => $rows->email,
-                            'user_position' => ($rows->position === 'Super Admin' ? 'Admin' : $rows->position),
+                            'user_position' => $rows->position,
                             'logged_in' => TRUE,
                         );
                         $this->session->set_userdata($newdata);

@@ -12,14 +12,12 @@ class Cooperative_officers extends MX_Controller {
         $user_position = $this->session->userdata('user_position');
         if (!$logged_in) {
             redirect('access/login', 'refresh');
-        } elseif (!in_array($user_position, array('Admin', 'Super Admin', 'Manager'))) {
-            redirect('dashboard/index', 'refresh');
         }
 
         $language = $this->session->userdata('lang');
         $this->lang->load('dashboard', $language);
         $this->load->library('coop_access');
-        $this->coop_access->requireAnyRole(array('Super Admin', 'Admin', 'Manager'));
+        $this->coop_access->requireModule('cooperative_officers');
     }
 
     /*     * ************************** */
@@ -181,6 +179,7 @@ class Cooperative_officers extends MX_Controller {
         $limit = $this->setup_pagination($baselink, $total_rows, $perpage);
         
         $data['cooperative_officers'] = $this->get_pagi_data($limit, $start, $department_filter);
+        $data['total_officers'] = (int) $total_rows;
         $data['pagination'] = $this->pagination->create_links();
         $this->load->view('Dashboard/header');
         $this->load->view('Cooperative_officers/allcooperative_officers', $data);

@@ -16,7 +16,7 @@ class User extends MX_Controller {
         $language = $this->session->userdata('lang');
         $this->lang->load('dashboard', $language);
         $this->load->library('coop_access');
-        $this->coop_access->requireAnyRole(array('Super Admin', 'Admin'));
+        $this->coop_access->requireModule('users');
     }
 
     /*     * ************************** */

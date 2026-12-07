@@ -8,14 +8,22 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
     }
     if (!isset($user_position)) {
         $user_position = $this->session->userdata('user_position');
-        if ($user_position == 'Super Admin') {
-            $user_position = 'Admin';
-        }
     }
 }
+$this->load->library('coop_access');
+$coopAccess = $this->coop_access;
+$can = function ($moduleKey) use ($coopAccess) {
+    return $coopAccess->canAccess($moduleKey);
+};
+$showWebsite = $can('website');
+$showCommunications = $can('events') || $can('notices') || $can('inquiries') || $can('speech');
+$showPeople = $can('department') || $can('committee') || $can('members') || $can('board_of_directors') || $can('cooperative_officers') || $can('staff');
+$showSystem = $can('reports') || $can('users') || $can('rolesetup') || $can('seminars') || $can('attendance') || $can('import') || $can('backup');
 ?>
                 <div class="sidebar-wrapper">
                     <ul class="nav">
+                        <li class="nav-section-label"><span>Overview</span></li>
+                        <?php if ($can('dashboard')) { ?>
                         <li class="<?php
                         if ($itdash == "dashboard") {
                             echo "active";
@@ -26,9 +34,10 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                                 <p><?php echo $this->lang->line('dash_menu_dash'); ?></p>
                             </a>
                         </li>
+                        <?php } ?>
 
-                        <?php if ($user_position == "Admin") { ?>
-
+                        <?php if ($showWebsite) { ?>
+                            <li class="nav-section-label"><span>Website Content</span></li>
                             <li class="<?php
                             if ($ccontroller == "website" || $ccontroller == "page" || $ccontroller == "menu" || $ccontroller == "section") {
                                 echo "active";
@@ -119,7 +128,9 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                             </li>
                         <?php } ?>
 
-                        <?php if (in_array($user_position, array("Admin", "Manager", "Staff"))) { ?>
+                        <?php if ($showCommunications) { ?>
+                            <li class="nav-section-label"><span>Communications</span></li>
+                            <?php if ($can('events')) { ?>
                             <li class="<?php
                             if ($ccontroller == "event") {
                                 echo "active";
@@ -156,9 +167,9 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                                     </li>
                                 </ul>
                             </li>
-                        <?php } ?>
+                            <?php } ?>
 
-                        <?php if (in_array($user_position, array("Admin", "Manager", "Staff"))) { ?>
+                            <?php if ($can('notices')) { ?>
                             <li class="<?php
                             if ($ccontroller == "notice") {
                                 echo "active";
@@ -195,9 +206,9 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                                     </li>
                                 </ul>
                             </li>
-                        <?php } ?>
+                            <?php } ?>
 
-                        <?php if (in_array($user_position, array("Admin", "Manager", "Staff"))) { ?>
+                            <?php if ($can('inquiries')) { ?>
                             <li class="<?php
                             if ($ccontroller == "inquiry") {
                                 echo "active";
@@ -214,9 +225,9 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                                     </p>
                                 </a>
                             </li>
-                        <?php } ?>
+                            <?php } ?>
 
-                        <?php if (in_array($user_position, array("Admin", "Manager", "Staff"))) { ?>
+                            <?php if ($can('speech')) { ?>
                             <li class="<?php
                             if ($ccontroller == "speech") {
                                 echo "active";
@@ -254,9 +265,14 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
 
                                 </ul>
                             </li>
+                            <?php } ?>
                         <?php } ?>
 
-                        <?php if (in_array($user_position, array("Admin", "Manager"))) { ?>
+                        <?php if ($showPeople) { ?>
+                            <li class="nav-section-label"><span>People</span></li>
+                        <?php } ?>
+
+                        <?php if ($can('department')) { ?>
                             <li class="<?php
                             if ($ccontroller == "department") {
                                 echo "active";
@@ -295,7 +311,7 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                             </li>
                         <?php } ?>
 
-                        <?php if (in_array($user_position, array("Admin", "Manager"))) { ?>
+                        <?php if ($can('committee')) { ?>
                             <li class="<?php
                             if ($ccontroller == "committee") {
                                 echo "active";
@@ -334,7 +350,7 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                             </li>
                         <?php } ?>
 
-                        <?php if (in_array($user_position, array("Admin", "Manager", "Staff"))) { ?>
+                        <?php if ($can('members')) { ?>
                             <li class="<?php
                             if ($ccontroller == "member") {
                                 echo "active";
@@ -373,7 +389,7 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                             </li>
                         <?php } ?>
 
-                        <?php if (in_array($user_position, array("Admin", "Manager"))) { ?>
+                        <?php if ($can('board_of_directors')) { ?>
                             <li class="<?php
                             if ($ccontroller == "board_of_directors") {
                                 echo "active";
@@ -412,7 +428,7 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                             </li>
                         <?php } ?>
 
-                        <?php if (in_array($user_position, array("Admin", "Manager"))) { ?>
+                        <?php if ($can('cooperative_officers')) { ?>
                             <li class="<?php
                             if ($ccontroller == "cooperative_officers") {
                                 echo "active";
@@ -451,18 +467,7 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                             </li>
                         <?php } ?>
 
-                        <li class="<?php
-                        if ($ccontroller == "dashboard" && $cmethod == "reports") {
-                            echo "active";
-                        }
-                        ?>">
-                            <a href="<?php echo base_url('dashboard/dashboard/reports'); ?>">
-                                <em class="icon ni ni-growth-fill"></em>
-                                <p>Analytics Reports</p>
-                            </a>
-                        </li>
-
-                        <?php if (in_array($user_position, array("Admin", "Manager"))) { ?>
+                        <?php if ($can('staff')) { ?>
                             <li class="<?php
                             if ($ccontroller == "staff") {
                                 echo "active";
@@ -501,7 +506,24 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                             </li>
                         <?php } ?>
 
-                        <?php if ($user_position == "Admin") { ?>
+                        <?php if ($showSystem) { ?>
+                        <li class="nav-section-label"><span>System</span></li>
+                        <?php } ?>
+
+                        <?php if ($can('reports')) { ?>
+                        <li class="<?php
+                        if ($ccontroller == "dashboard" && $cmethod == "reports") {
+                            echo "active";
+                        }
+                        ?>">
+                            <a href="<?php echo base_url('dashboard/dashboard/reports'); ?>">
+                                <em class="icon ni ni-growth-fill"></em>
+                                <p>Analytics Reports</p>
+                            </a>
+                        </li>
+                        <?php } ?>
+
+                        <?php if ($can('users') || $can('rolesetup')) { ?>
                             <li class="<?php
                             if ($ccontroller == "user" || $ccontroller == "rolesetup") {
                                 echo "active";
@@ -518,6 +540,7 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                                 }
                                 ?> nav_child">
 
+                                    <?php if ($can('users')) { ?>
                                     <li class="<?php
                                     if ($cmethod == "adduser") {
                                         echo "active";
@@ -537,7 +560,9 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                                             <p><?php echo $this->lang->line('dash_menu_allusers'); ?></p>
                                         </a>
                                     </li>
+                                    <?php } ?>
 
+                                    <?php if ($can('rolesetup')) { ?>
                                     <li class="<?php
                                     if ($ccontroller == "rolesetup") {
                                         echo "active";
@@ -547,12 +572,13 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                                             <p>Roles Setup</p>
                                         </a>
                                     </li>
+                                    <?php } ?>
 
                                 </ul>
                             </li>
                         <?php } ?>
 
-                        <?php if (in_array($user_position, array("Admin", "Manager", "Staff"))) { ?>
+                        <?php if ($can('seminars')) { ?>
                             <li class="<?php
                             if ($ccontroller == "seminar") {
                                 echo "active";
@@ -602,7 +628,7 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                             </li>
                         <?php } ?>
 
-                        <?php if (in_array($user_position, array("Admin", "Manager", "Staff"))) { ?>
+                        <?php if ($can('attendance')) { ?>
                             <li class="<?php
                             if ($ccontroller == "attendance") {
                                 echo "active";
@@ -642,7 +668,7 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                             </li>
                         <?php } ?>
 
-                        <?php if ($user_position == "Admin") { ?>
+                        <?php if ($can('import')) { ?>
                             <li class="<?php
                             if ($ccontroller == "import") {
                                 echo "active";
@@ -655,7 +681,7 @@ if (!isset($itdash) || !isset($user_position) || !isset($ccontroller) || !isset(
                             </li>
                         <?php } ?>
 
-                        <?php if ($user_position == "Admin" || $user_position == "Super Admin") { ?>
+                        <?php if ($can('backup')) { ?>
                             <li class="<?php
                             if ($ccontroller == "setting" && $cmethod == "backup") {
                                 echo "active";

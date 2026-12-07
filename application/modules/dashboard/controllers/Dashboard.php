@@ -22,61 +22,31 @@ class Dashboard extends MX_Controller {
     }
 
     public function index() {
-        $month = date('F');
-        $year = date('Y');
-        $data['user'] = $this->countAllRows('users');
-        $data['committee'] = $this->countAllRows('committee');
-        $data['pastor'] = $this->countAllRows('pastor');
-        $data['clan'] = $this->countAllRows('clan');
-        $data['chorus'] = $this->countAllRows('chorus');
-        $data['staff'] = $this->countAllRows('staff');
-        $data['member'] = $this->countAllRows('member');
-        $data['student'] = $this->countAllRows('sundayschool');
-        $data['mFundsCollect'] = $this->getMonthFundsData("Collect", $month, $year);
-        $data['mFundsSpend'] = $this->getMonthFundsData("Spend", $month, $year);
-        $data['fundsCollect'] = $this->getTotalFundsData("Collect");
-        $data['fundsSpend'] = $this->getTotalFundsData("Spend");
-        $data['totalAssets'] = $this->getTotalAssetsData();
-        $data['totalDonation'] = $this->getTotalDonatinData();
-        $data['mDonation'] = $this->getMonthDonationData($month, $year);
-        $data['mAssets'] = $this->getMonthAssetsData($month, $year);
-        $data['browse_collect_year'] = $this->get_sum_browse_collect_year($year);
-        $data['browse_spend_year'] = $this->get_sum_browse_spend_year($year);
-        $data['browse_collect_jan'] = $this->get_sum_collect_jan($year);
-        $data['browse_spend_jan'] = $this->get_sum_spend_jan($year);
-        $data['browse_collect_feb'] = $this->get_sum_collect_feb($year);
-        $data['browse_spend_feb'] = $this->get_sum_spend_feb($year);
-        $data['browse_collect_feb'] = $this->get_sum_collect_feb($year);
-        $data['browse_spend_feb'] = $this->get_sum_spend_feb($year);
-        $data['browse_collect_mar'] = $this->get_sum_collect_mar($year);
-        $data['browse_spend_mar'] = $this->get_sum_spend_mar($year);
-        $data['browse_collect_apr'] = $this->get_sum_collect_apr($year);
-        $data['browse_spend_apr'] = $this->get_sum_spend_apr($year);
-        $data['browse_collect_may'] = $this->get_sum_collect_may($year);
-        $data['browse_spend_may'] = $this->get_sum_spend_may($year);
-        $data['browse_collect_jun'] = $this->get_sum_collect_jun($year);
-        $data['browse_spend_jun'] = $this->get_sum_spend_jun($year);
-        $data['browse_collect_jul'] = $this->get_sum_collect_jul($year);
-        $data['browse_spend_jul'] = $this->get_sum_spend_jul($year);
-        $data['browse_collect_aug'] = $this->get_sum_collect_aug($year);
-        $data['browse_spend_aug'] = $this->get_sum_spend_aug($year);
-        $data['browse_collect_sep'] = $this->get_sum_collect_sep($year);
-        $data['browse_spend_sep'] = $this->get_sum_spend_sep($year);
-        $data['browse_collect_oct'] = $this->get_sum_collect_oct($year);
-        $data['browse_spend_oct'] = $this->get_sum_spend_oct($year);
-        $data['browse_collect_nov'] = $this->get_sum_collect_nov($year);
-        $data['browse_spend_nov'] = $this->get_sum_spend_nov($year);
-        $data['browse_collect_dec'] = $this->get_sum_collect_dec($year);
-        $data['browse_spend_dec'] = $this->get_sum_spend_dec($year);
         $data['siteinfo'] = $this->getBasicInfo();
         $data['purchase'] = $this->evnatoVerify();
+
+        // Website content KPIs (public CMS modules only — no finance aggregates)
+        $data['kpi_events'] = $this->safeCountWhere('event', array('status' => 'published'));
+        $data['kpi_events_upcoming'] = $this->countUpcomingEvents();
+        $data['kpi_gallery'] = $this->safeCountTable('gallery');
+        $data['kpi_slider'] = $this->safeCountTable('slider');
+        $data['kpi_pages'] = $this->safeCountTable('page');
+        $data['kpi_officers'] = $this->safeCountTable('cooperative_officers');
+        $data['kpi_board'] = $this->safeCountTable('board_of_directors');
+        $data['kpi_members'] = $this->safeCountTable('member');
+        $data['kpi_inquiries'] = $this->safeCountTable('inquiry');
+        $data['kpi_inquiries_unread'] = $this->countUnreadInquiries();
+
+        $data['recent_inquiries'] = $this->getRecentInquiries(6);
+        $data['upcoming_events'] = $this->getDashboardEvents(5);
+
         $this->load->view('Dashboard/header', $data);
         $this->load->view('Dashboard/dashboard', $data);
         $this->load->view('Dashboard/footer', $data);
     }
 
 	public function reports() {
-		$this->coop_access->requireAnyRole(array('Super Admin', 'Admin', 'Manager', 'Staff', 'Viewer'));
+		$this->coop_access->requireModule('reports');
 		$this->coop_audit->log('reports_viewed', array('year' => (int) $this->input->get('year')));
 
 		$year = (int) $this->input->get('year');
@@ -134,7 +104,7 @@ class Dashboard extends MX_Controller {
 	}
 
 	public function reportsCsv() {
-		$this->coop_access->requireAnyRole(array('Super Admin', 'Admin', 'Manager', 'Staff', 'Viewer'));
+		$this->coop_access->requireModule('reports');
 
 		$year = (int) $this->input->get('year');
 		if (!$year) {
@@ -183,6 +153,75 @@ class Dashboard extends MX_Controller {
 		}
 
 		return (int) $this->db->count_all($table);
+	}
+
+	private function safeCountWhere($table, $where = array()) {
+		if (!$this->db->table_exists($table)) {
+			return 0;
+		}
+
+		if (!empty($where)) {
+			$this->db->where($where);
+		}
+
+		return (int) $this->db->count_all_results($table);
+	}
+
+	private function countUnreadInquiries() {
+		if (!$this->db->table_exists('inquiry')) {
+			return 0;
+		}
+
+		$this->db->where_in('status', array('new', 'guest_replied'));
+		return (int) $this->db->count_all_results('inquiry');
+	}
+
+	private function countUpcomingEvents() {
+		if (!$this->db->table_exists('event')) {
+			return 0;
+		}
+
+		$this->db->from('event');
+		$this->db->where('status', 'published');
+		$this->db->where("STR_TO_DATE(eventdate, '%d-%m-%Y') >= CURDATE()", null, false);
+		return (int) $this->db->count_all_results();
+	}
+
+	private function getRecentInquiries($limit = 6) {
+		if (!$this->db->table_exists('inquiry')) {
+			return array();
+		}
+
+		return $this->db
+			->order_by('inquiryid', 'DESC')
+			->limit((int) $limit)
+			->get('inquiry')
+			->result();
+	}
+
+	private function getDashboardEvents($limit = 5) {
+		if (!$this->db->table_exists('event')) {
+			return array();
+		}
+
+		$upcoming = $this->db
+			->where('status', 'published')
+			->where("STR_TO_DATE(eventdate, '%d-%m-%Y') >= CURDATE()", null, false)
+			->order_by("STR_TO_DATE(eventdate, '%d-%m-%Y')", 'ASC', false)
+			->limit((int) $limit)
+			->get('event')
+			->result();
+
+		if (!empty($upcoming)) {
+			return $upcoming;
+		}
+
+		return $this->db
+			->where('status', 'published')
+			->order_by('eventid', 'DESC')
+			->limit((int) $limit)
+			->get('event')
+			->result();
 	}
 
 	private function getMonthlyCountByCdate($table, $monthName, $year) {

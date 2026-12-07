@@ -144,6 +144,14 @@
                 last.classList.add('tb-tnx-action');
                 return;
             }
+            // Keep editable cells intact (role change forms, filters, permission inputs)
+            if (
+                table.classList.contains('no-tranx-actions') ||
+                last.classList.contains('no-tranx-actions') ||
+                last.querySelector('form, select, textarea, input:not([type="hidden"])')
+            ) {
+                return;
+            }
             var links = last.querySelectorAll('a.btn, button.btn');
             if (links.length >= 1) {
                 convertActionCell(last, links);

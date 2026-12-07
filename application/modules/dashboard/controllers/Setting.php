@@ -33,7 +33,7 @@ class Setting extends MX_Controller {
     }
 
     public function backup() {
-        $this->coop_access->requireAnyRole(array('Super Admin', 'Admin'));
+        $this->coop_access->requireModule('backup');
 
         $backupPath = $this->getBackupPath();
         $files = array();
@@ -67,7 +67,7 @@ class Setting extends MX_Controller {
     }
 
     public function createBackup() {
-        $this->coop_access->requireAnyRole(array('Super Admin', 'Admin'));
+        $this->coop_access->requireModule('backup');
 
         $backupPath = $this->getBackupPath();
         if (!is_dir($backupPath)) {
@@ -94,7 +94,7 @@ class Setting extends MX_Controller {
     }
 
     public function downloadBackup($fileName = '') {
-        $this->coop_access->requireAnyRole(array('Super Admin', 'Admin'));
+        $this->coop_access->requireModule('backup');
 
         $safeFile = basename($fileName);
         $backupPath = $this->getBackupPath();
@@ -109,7 +109,7 @@ class Setting extends MX_Controller {
     }
 
     public function deleteBackup($fileName = '') {
-        $this->coop_access->requireAnyRole(array('Super Admin', 'Admin'));
+        $this->coop_access->requireModule('backup');
 
         $safeFile = basename($fileName);
         $backupPath = $this->getBackupPath();
@@ -131,7 +131,7 @@ class Setting extends MX_Controller {
     }
 
     public function restoreBackup($fileName = '') {
-        $this->coop_access->requireAnyRole(array('Super Admin', 'Admin'));
+        $this->coop_access->requireModule('backup');
 
         $safeFile = basename($fileName);
         $backupPath = $this->getBackupPath();
@@ -183,7 +183,7 @@ class Setting extends MX_Controller {
     }
 
     public function dryRunBackup($fileName = '') {
-        $this->coop_access->requireAnyRole(array('Super Admin', 'Admin'));
+        $this->coop_access->requireModule('backup');
 
         $safeFile = basename($fileName);
         $backupPath = $this->getBackupPath();
