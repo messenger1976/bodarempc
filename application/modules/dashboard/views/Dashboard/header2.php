@@ -173,14 +173,20 @@ $siteinfo = $siteinfo->result();
         <div class="nk-app-root">
             <div class="nk-main">
                 <div class="nk-sidebar nk-sidebar-fixed is-dark" data-content="sidebarMenu">
-                    <div class="nk-sidebar-element nk-sidebar-head">
+                    <div class="nk-sidebar-element nk-sidebar-head coop-sidebar-head">
                         <div class="nk-sidebar-brand">
-                            <a href="<?php echo base_url('dashboard'); ?>" class="logo-link nk-sidebar-logo">
-                                <img src="<?php echo base_url(); ?>images/website/<?php echo $siteinfo[0]->logo; ?>" alt="Logo" style="max-height:42px;border-radius:6px;">
+                            <a href="<?php echo base_url('dashboard'); ?>" class="logo-link nk-sidebar-logo coop-brand-link" title="<?php echo htmlspecialchars($siteinfo[0]->title); ?>">
+                                <span class="coop-brand-mark">
+                                    <img src="<?php echo base_url(); ?>images/website/<?php echo $siteinfo[0]->logo; ?>" alt="<?php echo htmlspecialchars($siteinfo[0]->title); ?>">
+                                </span>
+                                <span class="coop-brand-copy">
+                                    <span class="coop-brand-title"><?php echo $siteinfo[0]->title; ?></span>
+                                    <span class="coop-brand-tag">Admin Panel</span>
+                                </span>
                             </a>
                         </div>
                         <div class="nk-menu-trigger me-n2">
-                            <a href="#" class="nk-nav-toggle nk-quick-nav-icon d-xl-none" data-target="sidebarMenu"><em class="icon ni ni-arrow-left"></em></a>
+                            <a href="#" class="nk-nav-toggle nk-quick-nav-icon d-xl-none" data-target="sidebarMenu" aria-label="Close menu"><em class="icon ni ni-cross"></em></a>
                         </div>
                     </div>
                     <div class="nk-sidebar-element nk-sidebar-body">
@@ -203,9 +209,14 @@ $siteinfo = $siteinfo->result();
                                 <div class="nk-menu-trigger d-xl-none ms-n1">
                                     <a href="#" class="nk-nav-toggle nk-quick-nav-icon" data-target="sidebarMenu"><em class="icon ni ni-menu"></em></a>
                                 </div>
-                                <div class="nk-header-brand d-xl-none">
-                                    <a href="<?php echo base_url('dashboard'); ?>" class="logo-link">
-                                        <span class="fw-bold"><?php echo $siteinfo[0]->title; ?></span>
+                                <div class="nk-header-brand d-xl-none coop-header-brand">
+                                    <a href="<?php echo base_url('dashboard'); ?>" class="logo-link coop-brand-link coop-brand-link--compact" title="<?php echo htmlspecialchars($siteinfo[0]->title); ?>">
+                                        <span class="coop-brand-mark">
+                                            <img src="<?php echo base_url(); ?>images/website/<?php echo $siteinfo[0]->logo; ?>" alt="<?php echo htmlspecialchars($siteinfo[0]->title); ?>">
+                                        </span>
+                                        <span class="coop-brand-copy">
+                                            <span class="coop-brand-title"><?php echo $siteinfo[0]->title; ?></span>
+                                        </span>
                                     </a>
                                 </div>
                                 <div class="nk-header-tools">

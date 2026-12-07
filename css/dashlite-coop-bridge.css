@@ -771,6 +771,243 @@
     border-right: 1px solid #e5e9f2 !important;
 }
 
+/* =========================================================
+   Sidebar brand / logo head — compact, mobile-first
+   ========================================================= */
+.coop-dashlite .coop-sidebar-head.nk-sidebar-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.5rem !important;
+    min-height: 64px !important;
+    height: auto !important;
+    padding: 0.75rem 0.85rem !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: transparent !important;
+}
+
+.coop-dashlite .coop-sidebar-head .nk-sidebar-brand {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.coop-dashlite .coop-brand-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.7rem !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    text-decoration: none !important;
+    color: inherit !important;
+}
+
+.coop-dashlite .coop-brand-mark {
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    height: 42px !important;
+    padding: 4px !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    border: 1px solid rgba(2, 36, 91, 0.08) !important;
+    box-shadow: 0 1px 3px rgba(2, 36, 91, 0.08) !important;
+    overflow: hidden !important;
+}
+
+.coop-dashlite .coop-brand-mark img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    border-radius: 8px !important;
+}
+
+.coop-dashlite .coop-brand-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    gap: 0.1rem !important;
+}
+
+.coop-dashlite .coop-brand-title {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    color: #fff !important;
+    white-space: normal !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    word-break: break-word !important;
+}
+
+.coop-dashlite .coop-brand-tag {
+    display: block !important;
+    font-size: 0.68rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    line-height: 1.2 !important;
+    color: rgba(255, 255, 255, 0.55) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.coop-dashlite .coop-sidebar-head .nk-menu-trigger {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+}
+
+.coop-dashlite .coop-sidebar-head .nk-nav-toggle {
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.coop-dashlite .coop-sidebar-head .nk-nav-toggle:hover {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #fff !important;
+}
+
+@media (max-width: 1199.98px) {
+    .coop-dashlite .coop-sidebar-head .nk-nav-toggle {
+        display: inline-flex !important;
+    }
+}
+
+/* Mobile top header brand (hamburger bar) */
+.coop-dashlite .coop-header-brand {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 7rem) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.coop-dashlite .coop-brand-link--compact {
+    gap: 0.55rem !important;
+}
+
+.coop-dashlite .coop-brand-link--compact .coop-brand-mark {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    padding: 3px !important;
+}
+
+.coop-dashlite .coop-brand-link--compact .coop-brand-title {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    font-size: 0.82rem !important;
+    color: #02245B !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.coop-dashlite .coop-sidebar-nav .nav {
+    padding-top: 0.35rem !important;
+}
+
+.coop-dashlite .coop-sidebar-nav .nav > li.nav-section-label:first-child {
+    margin-top: 0.35rem !important;
+}
+
+/* Light theme brand */
+.coop-dashlite.theme-light .coop-sidebar-head.nk-sidebar-head {
+    border-bottom-color: #e5e9f2 !important;
+    background: #fff !important;
+}
+
+.coop-dashlite.theme-light .coop-brand-mark {
+    background: #f8fafc !important;
+    border-color: #e5e9f2 !important;
+    box-shadow: none !important;
+}
+
+.coop-dashlite.theme-light .coop-brand-title {
+    color: #02245B !important;
+}
+
+.coop-dashlite.theme-light .coop-brand-tag {
+    color: #8094ae !important;
+}
+
+.coop-dashlite.theme-light .coop-sidebar-head .nk-nav-toggle {
+    background: #f5f6fa !important;
+    color: #364a63 !important;
+}
+
+.coop-dashlite.theme-light .coop-sidebar-head .nk-nav-toggle:hover {
+    background: color-mix(in srgb, var(--coop-theme, #36661f) 12%, #fff) !important;
+    color: var(--coop-theme, #36661f) !important;
+}
+
+.coop-dashlite.theme-dark .coop-brand-link--compact .coop-brand-title,
+.coop-dashlite.dark-mode .coop-brand-link--compact .coop-brand-title {
+    color: #fff !important;
+}
+
+.coop-dashlite.theme-dark .nk-header.is-light .coop-brand-link--compact .coop-brand-title,
+.coop-dashlite.dark-mode .nk-header.is-light .coop-brand-link--compact .coop-brand-title {
+    color: #02245B !important;
+}
+
+@media (max-width: 575.98px) {
+    .coop-dashlite .coop-sidebar-head.nk-sidebar-head {
+        min-height: 60px !important;
+        padding: 0.65rem 0.75rem !important;
+    }
+
+    .coop-dashlite .coop-brand-mark {
+        width: 38px !important;
+        height: 38px !important;
+    }
+
+    .coop-dashlite .coop-brand-title {
+        font-size: 0.8rem !important;
+    }
+
+    .coop-dashlite .coop-brand-tag {
+        font-size: 0.64rem !important;
+    }
+
+    .coop-dashlite .coop-header-brand {
+        max-width: calc(100% - 5.5rem) !important;
+    }
+
+    .coop-dashlite .coop-brand-link--compact .coop-brand-title {
+        max-width: 42vw !important;
+    }
+}
+
+@media (min-width: 1200px) {
+    .coop-dashlite .coop-sidebar-head.nk-sidebar-head {
+        min-height: 65px !important;
+        padding: 0.85rem 1rem !important;
+    }
+
+    .coop-dashlite .coop-brand-mark {
+        width: 44px !important;
+        height: 44px !important;
+    }
+}
+
 .coop-dashlite.theme-light .coop-sidebar-nav .nav li ul.nav_child li > a {
     color: #526484 !important;
     background: transparent !important;
@@ -1826,18 +2063,24 @@
 
 .coop-dashlite .coop-sidebar-nav .nav > li.nav-section-label {
     pointer-events: none !important;
-    margin: 0.85rem 8px 0.25rem !important;
+    margin: 0.85rem 8px 0.35rem !important;
     padding: 0 !important;
 }
 
 .coop-dashlite .coop-sidebar-nav .nav > li.nav-section-label > span {
     display: block !important;
-    padding: 0 14px !important;
+    padding: 0.2rem 14px !important;
     font-size: 0.68rem !important;
     font-weight: 700 !important;
     letter-spacing: 0.08em !important;
     text-transform: uppercase !important;
-    color: rgba(255, 255, 255, 0.42) !important;
+    line-height: 1.3 !important;
+    color: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Light theme: section labels were white-on-white (looked like empty gaps) */
+.coop-dashlite.theme-light .coop-sidebar-nav .nav > li.nav-section-label > span {
+    color: #8094ae !important;
 }
 
 .coop-dashlite .wco-hero {
