@@ -41,8 +41,16 @@ $siteinfo = $siteinfo->result();
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <title><?php echo $siteinfo[0]->title; ?> | <?php echo $siteinfo[0]->tag; ?></title>
-        <link rel="shortcut icon" href="<?php echo base_url(); ?>images/favicon.png" />
-        <link rel="apple-touch-icon" href="<?php echo base_url(); ?>images/favicon.png" />
+        <?php
+        $favicon = !empty($siteinfo[0]->logo)
+            ? base_url('images/website/' . $siteinfo[0]->logo)
+            : base_url('images/avatar.png');
+        ?>
+        <link rel="shortcut icon" href="<?php echo $favicon; ?>" />
+        <link rel="apple-touch-icon" href="<?php echo $favicon; ?>" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 
         <link rel="stylesheet" href="<?php echo base_url(); ?>assets/dashlite/css/dashlite.css?v=<?php echo time(); ?>">
         <link rel="stylesheet" href="<?php echo base_url(); ?>assets/dashlite/css/theme.css?v=<?php echo time(); ?>">
@@ -69,9 +77,6 @@ $siteinfo = $siteinfo->result();
                 }
             })();
         </script>
-
-        <script src="<?php echo base_url(); ?>fullcalendar/lib/moment.min.js"></script>		
-        <script src="<?php echo base_url(); ?>fullcalendar/fullcalendar.min.js"></script>
 
         <style>
             <?php $themeColor = !empty($siteinfo[0]->color) ? $siteinfo[0]->color : '#36661f'; ?>

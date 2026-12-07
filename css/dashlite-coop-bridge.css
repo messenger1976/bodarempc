@@ -2815,6 +2815,38 @@
     margin-bottom: 1rem;
 }
 
+.coop-dashlite .wco-user-card__hint {
+    margin: 0.25rem 0 0;
+    font-size: 0.72rem;
+    color: #8094ae;
+}
+
+.coop-dashlite .wco-user-card__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0.55rem 0 0.75rem;
+}
+
+.coop-dashlite .wco-user-card__meta span {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    color: #5d6d83;
+    word-break: break-word;
+}
+
+.coop-dashlite .wco-user-card__meta .material-icons {
+    font-size: 16px;
+    margin-top: 1px;
+    color: #8094ae;
+}
+
+.coop-dashlite .wco-user-card .role-chip-badge {
+    margin-bottom: 0.15rem;
+}
+
 .coop-dashlite .wco-officer-card {
     display: grid;
     grid-template-columns: 88px 1fr;

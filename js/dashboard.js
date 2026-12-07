@@ -269,11 +269,14 @@ $(document).ready(function () {
                 $("div#loading").delay(100).fadeIn();
             },
             success: function (data) {
-                $("div#loading").delay(100).fadeOut("slow");
+                $("div#loading").stop(true, true).fadeOut("slow");
                 if (data.success) {
                     $("div#success_notifi").html("<p><i class='material-icons'>check_box</i> Success : " + data.success + "</p>");
                     $("div#success_notifi").delay(100).show();
                     $("div#success_notifi").delay(5000).hide("Slow");
+                    setTimeout(function () {
+                        window.location.href = baseurl + 'dashboard/user/allusers';
+                    }, 1500);
                 } else if (data.errorFormValidation) {
                     $("div#warning_notifi").html("<p><i class='material-icons'>error</i> Error : " + data.errorFormValidation + "</p>");
                     $("div#warning_notifi").delay(100).show();
@@ -291,6 +294,15 @@ $(document).ready(function () {
                     $("div#warning_notifi").delay(100).show();
                     $("div#warning_notifi").delay(5000).hide("Slow");
                 }
+            },
+            error: function () {
+                $("div#loading").stop(true, true).fadeOut("slow");
+                $("div#warning_notifi").html("<p><i class='material-icons'>error</i> Error : Could not save user. Please try again.</p>");
+                $("div#warning_notifi").delay(100).show();
+                $("div#warning_notifi").delay(5000).hide("Slow");
+            },
+            complete: function () {
+                $("div#loading").stop(true, true).fadeOut("slow");
             },
             cache: false,
             contentType: false,
@@ -321,7 +333,7 @@ $(document).ready(function () {
                 $("div#loading").delay(100).fadeIn();
             },
             success: function (data) {
-                $("div#loading").delay(100).fadeOut("slow");
+                $("div#loading").stop(true, true).fadeOut("slow");
                 if (data.success) {
                     $("div#success_notifi").html("<p><i class='material-icons'>check_box</i> Success : " + data.success + "</p>");
                     $("div#success_notifi").delay(100).show();
@@ -347,6 +359,15 @@ $(document).ready(function () {
                     $("div#warning_notifi").delay(100).show();
                     $("div#warning_notifi").delay(5000).hide("Slow");
                 }
+            },
+            error: function () {
+                $("div#loading").stop(true, true).fadeOut("slow");
+                $("div#warning_notifi").html("<p><i class='material-icons'>error</i> Error : Could not update user. Please try again.</p>");
+                $("div#warning_notifi").delay(100).show();
+                $("div#warning_notifi").delay(5000).hide("Slow");
+            },
+            complete: function () {
+                $("div#loading").stop(true, true).fadeOut("slow");
             },
             cache: false,
             contentType: false,

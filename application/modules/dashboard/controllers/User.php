@@ -58,36 +58,41 @@ class User extends MX_Controller {
             $errors['errorFormValidation'] = validation_errors();
             echo json_encode($errors);
         } else {
-            $data['fname'] = $this->input->post('fname');
-            $data['lname'] = $this->input->post('lname');
+            $postStr = function ($key) {
+                $value = $this->input->post($key);
+                return ($value === NULL) ? '' : $value;
+            };
+
+            $data['fname'] = $postStr('fname');
+            $data['lname'] = $postStr('lname');
             $data['userstatus'] = 'Active';
             $data['username'] = strtolower($data['fname'] . $data['lname']);
-            $data['about'] = $this->input->post('about');
-            $data['phone'] = $this->input->post('phone');
-            $data['email'] = $this->input->post('email');
+            $data['about'] = $postStr('about');
+            $data['phone'] = $postStr('phone');
+            $data['email'] = $postStr('email');
             $data['password'] = md5($this->input->post('password'));
-            $data['position'] = $this->coop_access->normalizeRole($this->input->post('position'));
-            $data['bpdate'] = $this->input->post('bpdate');
-            $data['blood'] = $this->input->post('blood');
-            $data['dob'] = $this->input->post('dob');
-            $data['nationality'] = $this->input->post('nationality');
-            $data['address'] = $this->input->post('address');
-            $data['city'] = $this->input->post('city');
-            $data['country'] = $this->input->post('country');
-            $data['postal'] = $this->input->post('postal');
-            $data['facebook'] = $this->input->post('facebook');
-            $data['twitter'] = $this->input->post('twitter');
-            $data['youtube'] = $this->input->post('youtube');
-            $data['googleplus'] = $this->input->post('googleplus');
-            $data['linkedin'] = $this->input->post('linkedin');
-            $data['pinterest'] = $this->input->post('pinterest');
-            $data['whatsapp'] = $this->input->post('whatsapp');
-            $data['instagram'] = $this->input->post('instagram');
+            $data['position'] = $this->coop_access->normalizeRole($postStr('position'));
+            $data['bpdate'] = $postStr('bpdate');
+            $data['blood'] = $postStr('blood');
+            $data['dob'] = $postStr('dob');
+            $data['nationality'] = $postStr('nationality');
+            $data['address'] = $postStr('address');
+            $data['city'] = $postStr('city');
+            $data['country'] = $postStr('country');
+            $data['postal'] = $postStr('postal');
+            $data['facebook'] = $postStr('facebook');
+            $data['twitter'] = $postStr('twitter');
+            $data['youtube'] = $postStr('youtube');
+            $data['googleplus'] = $postStr('googleplus');
+            $data['linkedin'] = $postStr('linkedin');
+            $data['pinterest'] = $postStr('pinterest');
+            $data['whatsapp'] = $postStr('whatsapp');
+            $data['instagram'] = $postStr('instagram');
             $data['cdate'] = date("j F Y");
 
             /* Uploading Profile Images */
             $imagePath = realpath(APPPATH . '../images/users');
-            $profileimage = $_FILES['profileimage']['tmp_name'];
+            $profileimage = isset($_FILES['profileimage']['tmp_name']) ? $_FILES['profileimage']['tmp_name'] : '';
             //If Profile Image $profileimage Has Anything Then Continue
             if ($profileimage !== "") {
                 $config['upload_path'] = $imagePath;
@@ -97,41 +102,49 @@ class User extends MX_Controller {
                 if ($this->upload->do_upload('profileimage')) {
                     $uploaded_data = $this->upload->data();
                     $data['profileimage'] = $uploaded_data['file_name'];
+
+                    $crop_w = (int) round((float) $this->input->post('width'));
+                    $crop_h = (int) round((float) $this->input->post('height'));
+                    if ($crop_w > 0 && $crop_h > 0) {
+                        $config['image_library'] = 'gd2';
+                        $config['source_image'] = $uploaded_data['full_path'];
+                        $config['new_image'] = $imagePath . '/crop';
+                        $config['quality'] = '100%';
+                        $config['maintain_ratio'] = FALSE;
+                        $config['width'] = $crop_w;
+                        $config['height'] = $crop_h;
+                        $config['x_axis'] = (int) $this->input->post('x');
+                        $config['y_axis'] = (int) $this->input->post('y');
+
+                        $this->image_lib->clear();
+                        $this->image_lib->initialize($config);
+                        $this->image_lib->crop();
+
+                        /* Resizing Uploaded Images */
+                        $config['source_image'] = $imagePath . '/crop/' . $uploaded_data['file_name'];
+                        $config['new_image'] = $imagePath . '/profile';
+                        $config['maintain_ratio'] = TRUE;
+                        $config['width'] = 250;
+                        $config['height'] = 250;
+
+                        $this->image_lib->clear();
+                        $this->image_lib->initialize($config);
+                        $this->image_lib->resize();
+
+                        /* Deleting Uploaded Image After Croping and Resizing */
+                        /* Why Deleting because it's saving space */
+                        if (is_file($imagePath . '/crop/' . $uploaded_data['file_name'])) {
+                            unlink($imagePath . '/crop/' . $uploaded_data['file_name']);
+                        }
+                        if (is_file($uploaded_data['full_path'])) {
+                            unlink($uploaded_data['full_path']);
+                        }
+                    }
                 } else {
-                    $data['profileimage'] = '';
                     $errors['profileimage_error'] = strip_tags($this->upload->display_errors());
                     echo json_encode($errors);
+                    return;
                 }
-
-                $config['image_library'] = 'gd2';
-                $config['source_image'] = $uploaded_data['full_path'];
-                $config['new_image'] = $imagePath . '/crop';
-                $config['quality'] = '100%';
-                $config['maintain_ratio'] = FALSE;
-                $config['width'] = round($this->input->post('width'));
-                $config['height'] = round($this->input->post('height'));
-                $config['x_axis'] = $this->input->post('x');
-                $config['y_axis'] = $this->input->post('y');
-
-                $this->image_lib->clear();
-                $this->image_lib->initialize($config);
-                $this->image_lib->crop();
-
-                /* Resizing Uploaded Images */
-                $config['source_image'] = $imagePath . '/crop/' . $uploaded_data['file_name'];
-                $config['new_image'] = $imagePath . '/profile';
-                $config['maintain_ratio'] = TRUE;
-                $config['width'] = 250;
-                $config['height'] = 250;
-
-                $this->image_lib->clear();
-                $this->image_lib->initialize($config);
-                $this->image_lib->resize();
-
-                /* Deleting Uploaded Image After Croping and Resizing */
-                /* Why Deleting because it's saving space */
-                unlink($imagePath . '/crop/' . $uploaded_data['file_name']);
-                unlink($uploaded_data['full_path']);
             }
 
             $inserted = $this->db->insert('users', $data);
@@ -150,10 +163,36 @@ class User extends MX_Controller {
     /*     * ************************** */
 
     public function allusers() {
+        $roles = $this->coop_access->getAvailableRoles();
+        $role_filter = trim((string) $this->input->get('role'));
+        if ($role_filter !== '' && !in_array($role_filter, $roles, true)) {
+            $role_filter = '';
+        }
 
-        $table = "users";
-        $data['users'] = $this->getTotal($table);
-        $data['login'] = 0;
+        if ($role_filter !== '') {
+            $legacy = array();
+            if ($role_filter === 'Staff') {
+                $legacy = array('Contributor', 'Contibutor');
+            } elseif ($role_filter === 'Viewer') {
+                $legacy = array('Subscriber');
+            }
+
+            $this->db->group_start()
+                ->where('position', $role_filter);
+            foreach ($legacy as $legacyRole) {
+                $this->db->or_where('position', $legacyRole);
+            }
+            $this->db->group_end();
+        }
+
+        $this->db->order_by('userid', 'DESC');
+        $users = $this->db->get('users')->result();
+
+        $data['users'] = $users;
+        $data['total_users'] = count($users);
+        $data['roles'] = $roles;
+        $data['role_filter'] = $role_filter;
+
         $this->load->view('Dashboard/header');
         $this->load->view('Users/allusers', $data);
         $this->load->view('Dashboard/footer');
@@ -204,42 +243,46 @@ class User extends MX_Controller {
                 $errors['errorFormValidation'] = validation_errors();
                 echo json_encode($errors);
             } else {
-                $data['fname'] = $this->input->post('fname');
-                $data['lname'] = $this->input->post('lname');
+                $postStr = function ($key) {
+                    $value = $this->input->post($key);
+                    return ($value === NULL) ? '' : $value;
+                };
+
+                $data['fname'] = $postStr('fname');
+                $data['lname'] = $postStr('lname');
                 $data['userstatus'] = 'Active';
                 $data['username'] = strtolower($data['fname'] . $data['lname']);
-                $data['about'] = $this->input->post('about');
-                $data['phone'] = $this->input->post('phone');
-                $data['email'] = $this->input->post('email');
+                $data['about'] = $postStr('about');
+                $data['phone'] = $postStr('phone');
+                $data['email'] = $postStr('email');
                 $password = $this->input->post('password');
                 if ($password) {
                     $data['password'] = md5($password);
                 }
-                $data['position'] = $this->coop_access->normalizeRole($this->input->post('position'));
-                $data['bpdate'] = $this->input->post('bpdate');
-                $data['blood'] = $this->input->post('blood');
-                $data['dob'] = $this->input->post('dob');
-                $data['nationality'] = $this->input->post('nationality');
-                $data['address'] = $this->input->post('address');
-                $data['city'] = $this->input->post('city');
-                $data['country'] = $this->input->post('country');
-                $data['postal'] = $this->input->post('postal');
-                $data['facebook'] = $this->input->post('facebook');
-                $data['twitter'] = $this->input->post('twitter');
-                $data['youtube'] = $this->input->post('youtube');
-                $data['googleplus'] = $this->input->post('googleplus');
-                $data['linkedin'] = $this->input->post('linkedin');
-                $data['pinterest'] = $this->input->post('pinterest');
-                $data['whatsapp'] = $this->input->post('whatsapp');
-                $data['instagram'] = $this->input->post('instagram');
+                $data['position'] = $this->coop_access->normalizeRole($postStr('position'));
+                $data['bpdate'] = $postStr('bpdate');
+                $data['blood'] = $postStr('blood');
+                $data['dob'] = $postStr('dob');
+                $data['nationality'] = $postStr('nationality');
+                $data['address'] = $postStr('address');
+                $data['city'] = $postStr('city');
+                $data['country'] = $postStr('country');
+                $data['postal'] = $postStr('postal');
+                $data['facebook'] = $postStr('facebook');
+                $data['twitter'] = $postStr('twitter');
+                $data['youtube'] = $postStr('youtube');
+                $data['googleplus'] = $postStr('googleplus');
+                $data['linkedin'] = $postStr('linkedin');
+                $data['pinterest'] = $postStr('pinterest');
+                $data['whatsapp'] = $postStr('whatsapp');
+                $data['instagram'] = $postStr('instagram');
                 $data['cdate'] = date("j F Y");
 
                 /* Uploading Profile Images */
                 $imagePath = realpath(APPPATH . '../images/users');
-                $profileimage = $_FILES['profileimage']['tmp_name'];
+                $profileimage = isset($_FILES['profileimage']['tmp_name']) ? $_FILES['profileimage']['tmp_name'] : '';
                 //If Profile Image $profileimage Has Anything Then Continue
                 if ($profileimage !== "") {
-
                     $config['upload_path'] = $imagePath;
                     $config['allowed_types'] = 'jpg|png|jpeg|gif';
                     $config['file_name'] = date('Ymd_his_') . rand(10, 99) . rand(10, 99) . rand(10, 99);
@@ -247,41 +290,49 @@ class User extends MX_Controller {
                     if ($this->upload->do_upload('profileimage')) {
                         $uploaded_data = $this->upload->data();
                         $data['profileimage'] = $uploaded_data['file_name'];
+
+                        $crop_w = (int) round((float) $this->input->post('width'));
+                        $crop_h = (int) round((float) $this->input->post('height'));
+                        if ($crop_w > 0 && $crop_h > 0) {
+                            $config['image_library'] = 'gd2';
+                            $config['source_image'] = $uploaded_data['full_path'];
+                            $config['new_image'] = $imagePath . '/crop';
+                            $config['quality'] = '100%';
+                            $config['maintain_ratio'] = FALSE;
+                            $config['width'] = $crop_w;
+                            $config['height'] = $crop_h;
+                            $config['x_axis'] = (int) $this->input->post('x');
+                            $config['y_axis'] = (int) $this->input->post('y');
+
+                            $this->image_lib->clear();
+                            $this->image_lib->initialize($config);
+                            $this->image_lib->crop();
+
+                            /* Resizing Uploaded Images */
+                            $config['source_image'] = $imagePath . '/crop/' . $uploaded_data['file_name'];
+                            $config['new_image'] = $imagePath . '/profile';
+                            $config['maintain_ratio'] = TRUE;
+                            $config['width'] = 250;
+                            $config['height'] = 250;
+
+                            $this->image_lib->clear();
+                            $this->image_lib->initialize($config);
+                            $this->image_lib->resize();
+
+                            /* Deleting Uploaded Image After Croping and Resizing */
+                            /* Why Deleting because it's saving space */
+                            if (is_file($imagePath . '/crop/' . $uploaded_data['file_name'])) {
+                                unlink($imagePath . '/crop/' . $uploaded_data['file_name']);
+                            }
+                            if (is_file($uploaded_data['full_path'])) {
+                                unlink($uploaded_data['full_path']);
+                            }
+                        }
                     } else {
-                        $data['profileimage'] = '';
                         $errors['profileimage_error'] = strip_tags($this->upload->display_errors());
                         echo json_encode($errors);
+                        return;
                     }
-
-                    $config['image_library'] = 'gd2';
-                    $config['source_image'] = $uploaded_data['full_path'];
-                    $config['new_image'] = $imagePath . '/crop';
-                    $config['quality'] = '100%';
-                    $config['maintain_ratio'] = FALSE;
-                    $config['width'] = round($this->input->post('width'));
-                    $config['height'] = round($this->input->post('height'));
-                    $config['x_axis'] = $this->input->post('x');
-                    $config['y_axis'] = $this->input->post('y');
-
-                    $this->image_lib->clear();
-                    $this->image_lib->initialize($config);
-                    $this->image_lib->crop();
-
-                    /* Resizing Uploaded Images */
-                    $config['source_image'] = $imagePath . '/crop/' . $uploaded_data['file_name'];
-                    $config['new_image'] = $imagePath . '/profile';
-                    $config['maintain_ratio'] = TRUE;
-                    $config['width'] = 250;
-                    $config['height'] = 250;
-
-                    $this->image_lib->clear();
-                    $this->image_lib->initialize($config);
-                    $this->image_lib->resize();
-
-                    /* Deleting Uploaded Image After Croping and Resizing */
-                    /* Why Deleting because it's saving space */
-                    unlink($imagePath . '/crop/' . $uploaded_data['file_name']);
-                    unlink($uploaded_data['full_path']);
                 }
 
                 $this->db->where('userid', $userID);

@@ -169,8 +169,9 @@
 <!--  DataTables.net Plugin    -->
 <script src="<?php echo base_url(); ?>assets/js/jquery.datatables.js"></script>
 
-<!--  Full Calendar Plugin    -->
-<script src="<?php echo base_url(); ?>assets/js/fullcalendar.min.js"></script>
+<!--  Full Calendar Plugin (after jQuery from DashLite bundle) -->
+<script src="<?php echo base_url(); ?>fullcalendar/lib/moment.min.js"></script>
+<script src="<?php echo base_url(); ?>fullcalendar/fullcalendar.min.js"></script>
 
 <!-- Material Dashboard javascript methods removed for DashLite -->
 
@@ -200,7 +201,6 @@
 <script type="text/javascript" src="<?php echo base_url('datatables/js/buttons.bootstrap4.min.js'); ?>"></script>
 <script type="text/javascript" src="<?php echo base_url('datatables/js/buttons.print.min.js'); ?>"></script>
 <script type="text/javascript" src="<?php echo base_url('datatables/js/pdfmake.min.js'); ?>"></script>
-<script type="text/javascript" src="<?php echo base_url('datatables/js/pdfmake.min.js.map'); ?>"></script>
 <script type="text/javascript" src="<?php echo base_url('datatables/js/vfs_fonts.min.js'); ?>"></script>
 <script type="text/javascript" src="<?php echo base_url('datatables/js/buttons.flash.min.js'); ?>"></script>
 <script type="text/javascript" src="<?php echo base_url('datatables/js/buttons.html5.min.js'); ?>"></script>
