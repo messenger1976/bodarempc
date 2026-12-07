@@ -42,25 +42,35 @@ $department_list = isset($department) && is_array($department) ? $department : a
                     <h3>Profile Photo</h3>
                     <p>Photo shown on the public Cooperative Officers page</p>
                 </div>
-                <div class="row">
-                    <div class="col-md-offset-3 col-md-6">
-                        <div class="wco-photo-current">
-                            <img src="<?php echo htmlspecialchars($current_photo, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($full_name, ENT_QUOTES, 'UTF-8'); ?>">
-                            <span>Current photo</span>
-                        </div>
-                        <div class="imageWrapper" style="background-image: url(<?php echo base_url(); ?>images/upload.png);">
-                            <img id="image" src="">
-                        </div>
+
+                <div class="wco-photo-uploader wco-photo-uploader--modal">
+                    <div class="wco-photo-uploader__current">
+                        <img
+                            id="wcoCurrentPhoto"
+                            src="<?php echo htmlspecialchars($current_photo, ENT_QUOTES, 'UTF-8'); ?>"
+                            alt="<?php echo htmlspecialchars($full_name, ENT_QUOTES, 'UTF-8'); ?>"
+                            data-original-src="<?php echo htmlspecialchars($current_photo, ENT_QUOTES, 'UTF-8'); ?>"
+                        >
+                        <span id="wcoPhotoStatus">Current photo</span>
                     </div>
-                    <div class="col-md-12">
-                        <div class="form-group label-floating">
-                            <p class="image_select_text"><i class="material-icons">add_a_photo</i> <?php echo $this->lang->line('dash_gpanel_spp'); ?></p>
-                            <input type="file" onchange="previewFile()" name="profileimage" id="profileimage" accept="image/*">
-                            <input type="hidden" name="x" id="x">
-                            <input type="hidden" name="y" id="y">
-                            <input type="hidden" name="width" id="width">
-                            <input type="hidden" name="height" id="height">
+
+                    <div class="wco-photo-uploader__panel">
+                        <div class="wco-photo-uploader__actions">
+                            <label for="profileimage" class="btn btn-primary btn-sm wco-photo-uploader__browse">
+                                <i class="material-icons">add_a_photo</i>
+                                <?php echo $this->lang->line('dash_gpanel_spp'); ?>
+                            </label>
+                            <button type="button" id="wcoClearPhoto" class="btn btn-default btn-sm wco-photo-uploader__clear is-hidden" hidden>
+                                <i class="material-icons">close</i> Remove new photo
+                            </button>
                         </div>
+                        <p class="wco-photo-uploader__hint">Select a photo to open the crop window. Leave empty to keep the current photo.</p>
+
+                        <input type="file" name="profileimage" id="profileimage" class="wco-photo-uploader__input" accept="image/*">
+                        <input type="hidden" name="x" id="x">
+                        <input type="hidden" name="y" id="y">
+                        <input type="hidden" name="width" id="width">
+                        <input type="hidden" name="height" id="height">
                     </div>
                 </div>
             </section>
@@ -119,30 +129,12 @@ $department_list = isset($department) && is_array($department) ? $department : a
                     </div>
                 </div>
 
+                <!-- Keep existing values so Update does not clear them -->
+                <input type="hidden" id="bpdate" name="bpdate" value="<?php echo htmlspecialchars($row->bpdate, ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" name="marriagedate" value="<?php echo htmlspecialchars($row->marriagedate, ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" id="family" name="family" value="<?php echo htmlspecialchars($row->family, ENT_QUOTES, 'UTF-8'); ?>">
+
                 <div class="row">
-                    <div class="col-md-4" style="display: none;">
-                        <div class="form-group label-floating is-empty">
-                            <label class="control-label"><?php echo $this->lang->line('dash_gpanel_bpdate'); ?></label>
-                            <input type="text" id="bpdate" name="bpdate" class="datepicker form-control" value="<?php echo htmlspecialchars($row->bpdate, ENT_QUOTES, 'UTF-8'); ?>">
-                        </div>
-                    </div>
-                    <div class="col-md-4" style="display: none;">
-                        <div class="form-group label-floating is-empty">
-                            <label class="control-label"><?php echo $this->lang->line('dash_gpanel_marriagedate'); ?></label>
-                            <input type="text" name="marriagedate" class="datepicker form-control" value="<?php echo htmlspecialchars($row->marriagedate, ENT_QUOTES, 'UTF-8'); ?>">
-                        </div>
-                    </div>
-                    <div class="col-md-6" style="display: none;">
-                        <div class="form-group label-floating">
-                            <label class="control-label"><?php echo $this->lang->line('dash_gpanel_family'); ?></label>
-                            <select id="family" name="family" class="select form-control">
-                                <option value="">Select Family</option>
-                                <?php foreach ($family as $fam) { ?>
-                                    <option value="<?php echo htmlspecialchars($fam->familyname, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($fam->familyname, ENT_QUOTES, 'UTF-8'); ?></option>
-                                <?php } ?>
-                            </select>
-                        </div>
-                    </div>
                     <div class="col-md-4">
                         <div class="form-group label-floating is-empty">
                             <label class="control-label" for="socialstatus"><?php echo $this->lang->line('dash_gpanel_socialstatus'); ?></label>
@@ -287,3 +279,231 @@ $department_list = isset($department) && is_array($department) ? $department : a
 
     </div>
 </div>
+
+<div class="modal fade" id="wcoPhotoCropModal" tabindex="-1" role="dialog" aria-labelledby="wcoPhotoCropModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content wco-photo-modal">
+            <div class="modal-header">
+                <h5 class="modal-title" id="wcoPhotoCropModalTitle">Crop Profile Photo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="wco-photo-modal__help">Drag to reposition. Use the box edges to adjust the square crop.</p>
+                <div class="wco-photo-modal__stage imageWrapper">
+                    <img id="image" src="" alt="Crop preview">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" id="wcoPhotoCropCancel" data-bs-dismiss="modal" data-dismiss="modal">
+                    <i class="material-icons">close</i> Cancel
+                </button>
+                <button type="button" class="btn btn-primary" id="wcoPhotoCropApply">
+                    <i class="material-icons">check</i> Use Photo
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var input = document.getElementById('profileimage');
+    var clearBtn = document.getElementById('wcoClearPhoto');
+    var currentPhoto = document.getElementById('wcoCurrentPhoto');
+    var statusEl = document.getElementById('wcoPhotoStatus');
+    var modalEl = document.getElementById('wcoPhotoCropModal');
+    var applyBtn = document.getElementById('wcoPhotoCropApply');
+    var cropImg = document.getElementById('image');
+    var applied = false;
+    var opening = false;
+
+    if (!input || !clearBtn || !modalEl || !cropImg) {
+        return;
+    }
+
+    function setClearVisible(show) {
+        clearBtn.hidden = !show;
+        clearBtn.classList.toggle('is-hidden', !show);
+    }
+
+    function clearCropFields() {
+        ['x', 'y', 'width', 'height'].forEach(function (id) {
+            var field = document.getElementById(id);
+            if (field) {
+                field.value = '';
+            }
+        });
+    }
+
+    function destroyCropper() {
+        if (window.jQuery && jQuery.fn.cropper) {
+            jQuery('#image').cropper('destroy');
+        }
+    }
+
+    function showModal() {
+        if (window.bootstrap && bootstrap.Modal) {
+            var instance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+            instance.show();
+            return;
+        }
+        if (window.jQuery && jQuery.fn.modal) {
+            jQuery(modalEl).modal('show');
+        }
+    }
+
+    function hideModal() {
+        if (window.bootstrap && bootstrap.Modal) {
+            var instance = bootstrap.Modal.getInstance(modalEl);
+            if (instance) {
+                instance.hide();
+            }
+            return;
+        }
+        if (window.jQuery && jQuery.fn.modal) {
+            jQuery(modalEl).modal('hide');
+        }
+    }
+
+    function initCropper(dataUrl) {
+        destroyCropper();
+        cropImg.src = dataUrl;
+
+        if (!(window.jQuery && jQuery.fn.cropper)) {
+            return;
+        }
+
+        jQuery('#image').cropper({
+            aspectRatio: 1,
+            viewMode: 1,
+            dragMode: 'move',
+            autoCropArea: 1,
+            responsive: true,
+            restore: false,
+            guides: true,
+            center: true,
+            highlight: false,
+            cropBoxMovable: true,
+            cropBoxResizable: true,
+            toggleDragModeOnDblclick: false,
+            ready: function () {
+                var data = jQuery('#image').cropper('getData', true);
+                if (data) {
+                    jQuery('input#x').val(data.x);
+                    jQuery('input#y').val(data.y);
+                    jQuery('input#width').val(data.width);
+                    jQuery('input#height').val(data.height);
+                }
+            },
+            crop: function (e) {
+                jQuery('input#x').val(e.x);
+                jQuery('input#y').val(e.y);
+                jQuery('input#width').val(e.width);
+                jQuery('input#height').val(e.height);
+            }
+        });
+    }
+
+    function resetToOriginal() {
+        applied = false;
+        input.value = '';
+        destroyCropper();
+        cropImg.removeAttribute('src');
+        cropImg.src = '';
+        clearCropFields();
+        setClearVisible(false);
+        if (currentPhoto) {
+            currentPhoto.src = currentPhoto.getAttribute('data-original-src') || currentPhoto.src;
+        }
+        if (statusEl) {
+            statusEl.textContent = 'Current photo';
+        }
+    }
+
+    input.addEventListener('change', function () {
+        var file = input.files && input.files[0];
+        if (!file) {
+            return;
+        }
+
+        if (!/^image\//.test(file.type)) {
+            alert('Please choose an image file.');
+            resetToOriginal();
+            return;
+        }
+
+        opening = true;
+        applied = false;
+        var reader = new FileReader();
+        reader.onload = function () {
+            showModal();
+            // Wait for modal paint so cropper sizes correctly
+            setTimeout(function () {
+                initCropper(reader.result);
+                opening = false;
+            }, 250);
+        };
+        reader.readAsDataURL(file);
+    });
+
+    applyBtn.addEventListener('click', function () {
+        if (!(window.jQuery && jQuery.fn.cropper)) {
+            hideModal();
+            return;
+        }
+
+        var $img = jQuery('#image');
+        var data = $img.cropper('getData', true);
+        if (data) {
+            jQuery('input#x').val(data.x);
+            jQuery('input#y').val(data.y);
+            jQuery('input#width').val(data.width);
+            jQuery('input#height').val(data.height);
+        }
+
+        var canvas = $img.cropper('getCroppedCanvas', {
+            width: 250,
+            height: 250,
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: 'high'
+        });
+
+        if (canvas && currentPhoto) {
+            currentPhoto.src = canvas.toDataURL('image/jpeg', 0.92);
+        }
+
+        applied = true;
+        setClearVisible(true);
+        if (statusEl) {
+            statusEl.textContent = 'New photo ready — save to update';
+        }
+        hideModal();
+    });
+
+    function onModalHidden() {
+        destroyCropper();
+        if (!applied && !opening) {
+            input.value = '';
+            cropImg.removeAttribute('src');
+            cropImg.src = '';
+            clearCropFields();
+            setClearVisible(false);
+            if (currentPhoto) {
+                currentPhoto.src = currentPhoto.getAttribute('data-original-src') || currentPhoto.src;
+            }
+            if (statusEl) {
+                statusEl.textContent = 'Current photo';
+            }
+        }
+    }
+
+    modalEl.addEventListener('hidden.bs.modal', onModalHidden);
+    if (window.jQuery) {
+        jQuery(modalEl).on('hidden.bs.modal', onModalHidden);
+    }
+
+    clearBtn.addEventListener('click', function () {
+        resetToOriginal();
+    });
+})();
+</script>

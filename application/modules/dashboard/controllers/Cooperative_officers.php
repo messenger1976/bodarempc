@@ -192,7 +192,7 @@ class Cooperative_officers extends MX_Controller {
 
     public function view() {
         $data['individual'] = $this->getIndividual();
-        $data['events'] = $this->getEvents();
+        $data['events'] = $this->coop_access->canAccess('attendance') ? $this->getEvents() : array();
         $this->load->view('Dashboard/header');
         $this->load->view('Cooperative_officers/view', $data);
         $this->load->view('Dashboard/footer');
